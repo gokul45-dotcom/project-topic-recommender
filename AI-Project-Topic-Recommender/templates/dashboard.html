@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>Analytics &amp; Session Dashboard</h1>
+        <p>Monitor trending project domains, K-Means topic clusters, session history, and student feedback.</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Total Project Topics</div>
+            <div class="stat-value">{{ total_topics }}</div>
+            <div class="stat-note">Loaded from CSV knowledge base</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Active Domains</div>
+            <div class="stat-value">{{ total_domains }}</div>
+            <div class="stat-note">Balanced across {{ total_clusters }} NLP clusters</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Session Queries</div>
+            <div class="stat-value">{{ history|length }}</div>
+            <div class="stat-note">Profiles evaluated this session</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Feedback Entries</div>
+            <div class="stat-value">{{ feedback_list|length }}</div>
+            <div class="stat-note">Recent ratings captured</div>
+        </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom: 1.6rem;">
+        <div class="card">
+            <h2 class="section-title" style="font-size: 1.2rem;">Trending Project Domains</h2>
+            <p class="section-subtitle" style="margin-bottom: 0.9rem;">
+                Domain demand index combined with live session search interest.
+            </p>
+            <img src="{{ url_for('chart_image', chart_type='trending') }}" alt="Trending Project Domains Chart" class="chart-img">
+        </div>
+
+        <div class="card">
+            <h2 class="section-title" style="font-size: 1.2rem;">Topic Clustering (K-Means + 2D SVD)</h2>
+            <p class="section-subtitle" style="margin-bottom: 0.9rem;">
+                Unsupervised grouping of all {{ total_topics }} project descriptions in TF-IDF space.
+            </p>
+            <img src="{{ url_for('chart_image', chart_type='clusters') }}" alt="Project Topic Clusters Chart" class="chart-img">
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 1.6rem;">
+        <h2 class="section-title" style="font-size: 1.2rem;">Discovered Topic Clusters</h2>
+        <p class="section-subtitle">Auto-extracted TF-IDF cluster themes across the project corpus.</p>
+        <div class="grid-3">
+            {% for c in clusters %}
+            <div style="border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem; background: #fafbff;">
+                <span class="badge badge-cluster" style="margin-bottom: 0.45rem;">{{ c.count }} Topics</span>
+                <h3 style="font-size: 0.98rem; margin-bottom: 0.3rem;">{{ c.label }}</h3>
+                <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.4rem;">
+                    <strong>Key Domains:</strong> {{ c.top_domains }}
+                </p>
+                <ul style="padding-left: 1.1rem; font-size: 0.82rem; color: var(--text-light);">
+                    {% for title in c.sample_titles %}
+                    <li>{{ title }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem;">
+                <h2 class="section-title" style="font-size: 1.2rem; margin-bottom: 0;">Session Recommendation History</h2>
+                {% if history %}
+                <form action="{{ url_for('clear_history') }}" method="POST">
+                    <button type="submit" class="btn btn-outline btn-sm">Clear History</button>
+                </form>
+                {% endif %}
+            </div>
+
+            {% if history %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Student</th>
+                            <th>Top Match</th>
+                            <th>Score</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in history %}
+                        <tr>
+                            <td>{{ item.timestamp }}</td>
+                            <td>
+                                <strong>{{ item.profile.student_name }}</strong><br>
+                                <span style="font-size: 0.78rem; color: var(--text-light);">{{ item.profile.preferred_domain or 'Any Domain' }}</span>
+                            </td>
+                            <td>{{ item.top_title }}</td>
+                            <td><span class="badge badge-domain">{{ item.top_match }}%</span></td>
+                            <td><a href="{{ url_for('load_history', idx=loop.index0) }}" class="btn btn-primary btn-sm">Reload</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p style="color: var(--text-muted); font-size: 0.92rem;">
+                No profile evaluations yet in this session. <a href="{{ url_for('profile') }}">Create a student profile</a> to get started.
+            </p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h2 class="section-title" style="font-size: 1.2rem; margin-bottom: 0.8rem;">Recent Student Feedback</h2>
+            {% if feedback_list %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Project</th>
+                            <th>Rating</th>
+                            <th>Comment</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fb in feedback_list %}
+                        <tr>
+                            <td>{{ fb.student_name }}</td>
+                            <td>{{ fb.project_title or fb.topic_id }}</td>
+                            <td><span class="badge badge-beginner">{{ fb.rating }}</span></td>
+                            <td>{{ fb.comment or '—' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p style="color: var(--text-muted); font-size: 0.92rem;">
+                No feedback submitted yet. Rate any project on the <a href="{{ url_for('recommendations') }}">Recommendations</a> page.
+            </p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

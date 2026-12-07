@@ -1,0 +1,17 @@
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Runtime caches & local feedback logs
+data/.mplcache/
+data/feedback.csv
+
+# IDE settings
+.vscode/
+.idea/

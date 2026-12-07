@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container hero-grid">
+        <div>
+            <div class="hero-pill">Data Alcott Systems &bull; Student Support NLP (AI-SS-003)</div>
+            <h1>Find Your Ideal Capstone &amp; Internship Project with NLP Intelligence</h1>
+            <p>
+                An intelligent content-based recommendation engine powered by NLTK text preprocessing,
+                TF-IDF vectorization, Cosine Similarity, and K-Means topic clustering to match
+                students with impactful technical projects.
+            </p>
+            <div class="hero-actions">
+                <a href="{{ url_for('profile') }}" class="btn btn-white">Create Student Profile</a>
+                <a href="{{ url_for('projects') }}" class="btn btn-outline-white">Explore {{ total_topics }} Topics</a>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-white">Analytics Dashboard</a>
+            </div>
+        </div>
+
+        <div class="hero-panel">
+            <h3>How the Recommendation Pipeline Works</h3>
+            <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.7rem; font-size: 0.92rem;">
+                <li><strong>1. Profile Capture:</strong> Collect skills, interests, department, and domain goals.</li>
+                <li><strong>2. NLTK Preprocessing:</strong> Lowercase, clean, tokenize, remove stopwords, and lemmatize.</li>
+                <li><strong>3. TF-IDF Vectorization:</strong> Convert profiles and topics into numerical n-gram vectors.</li>
+                <li><strong>4. Cosine Similarity:</strong> Rank the Top-N most relevant topics with match percentages.</li>
+                <li><strong>5. Filter &amp; Export:</strong> Filter by difficulty, domain, or tech and export as CSV.</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Curated Project Topics</div>
+                <div class="stat-value">{{ total_topics }}</div>
+                <div class="stat-note">Spanning beginner to advanced levels</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Supported Domains</div>
+                <div class="stat-value">{{ total_domains }}</div>
+                <div class="stat-note">AI, ML, Data Science, Healthcare, IoT &amp; more</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Semantic Clusters</div>
+                <div class="stat-value">{{ total_clusters }}</div>
+                <div class="stat-note">Grouped via TF-IDF + K-Means clustering</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Matching Engine</div>
+                <div class="stat-value">TF-IDF</div>
+                <div class="stat-note">Real-time Cosine Similarity scoring</div>
+            </div>
+        </div>
+
+        <h2 class="section-title">Quick-Start Sample Student Profiles</h2>
+        <p class="section-subtitle">
+            Test the recommender instantly with a sample profile or build your own custom student profile.
+        </p>
+
+        <div class="grid-3">
+            {% for sample in sample_students %}
+            <div class="card">
+                <span class="badge badge-domain" style="margin-bottom: 0.65rem;">{{ sample.preferred_domain }}</span>
+                <h3 style="font-size: 1.08rem; margin-bottom: 0.35rem;">{{ sample.label }}</h3>
+                <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+                    <strong>{{ sample.student_name }}</strong> &bull; {{ sample.department }}
+                </p>
+                <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 0.9rem;">
+                    <strong>Skills:</strong> {{ sample.skills }}<br>
+                    <strong>Interests:</strong> {{ sample.interests }}
+                </p>
+                <a href="{{ url_for('profile', sample=loop.index0) }}" class="btn btn-primary btn-sm">
+                    Load Profile &rarr;
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section" style="padding-top: 0;">
+    <div class="container">
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+                <div>
+                    <h2 class="section-title" style="margin-bottom: 0.2rem;">Trending Project Domains</h2>
+                    <p class="section-subtitle" style="margin-bottom: 0;">Explore high-demand domains across student internship portfolios.</p>
+                </div>
+                <a href="{{ url_for('projects') }}" class="btn btn-outline btn-sm">View All Domains</a>
+            </div>
+            <div class="grid-3">
+                {% for item in trending %}
+                <a href="{{ url_for('projects', domain=item.domain) }}" class="card" style="padding: 1rem; background: var(--gradient-soft); color: inherit;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                        <strong>{{ item.domain }}</strong>
+                        <span class="badge badge-cluster">Trend {{ item.trend_score }}</span>
+                    </div>
+                    <div style="font-size: 0.84rem; color: var(--text-muted);">
+                        {{ item.topic_count }} curated topics available
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

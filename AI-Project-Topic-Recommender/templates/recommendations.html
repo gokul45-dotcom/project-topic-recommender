@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block title %}Recommendations{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1>Personalized Project Recommendations</h1>
+            <p>
+                Ranked using NLTK preprocessing, TF-IDF vectorization, and Cosine Similarity for
+                <strong>{{ student_profile.student_name }}</strong> ({{ student_profile.student_id }}).
+            </p>
+        </div>
+        <div style="display: flex; gap: 0.7rem; flex-wrap: wrap;">
+            <a href="{{ url_for('profile') }}" class="btn btn-outline-white btn-sm">Edit Profile</a>
+            <a href="{{ url_for('download_csv') }}" class="btn btn-white btn-sm">Download CSV</a>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Active Profile Summary -->
+    <div class="card" style="margin-bottom: 1.4rem; background: var(--gradient-soft);">
+        <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h2 style="font-size: 1.08rem; margin-bottom: 0.35rem; color: #1e1b4b;">
+                    {{ student_profile.student_name }} &bull; {{ student_profile.department }}
+                </h2>
+                <p style="font-size: 0.88rem; color: var(--text-muted);">
+                    <strong>Skills:</strong> {{ student_profile.skills }} |
+                    <strong>Interests:</strong> {{ student_profile.interests }}
+                </p>
+                <p style="font-size: 0.82rem; color: var(--text-light); margin-top: 0.35rem;">
+                    <strong>NLP Preprocessed Tokens:</strong> <code>{{ processed_profile }}</code>
+                </p>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.35rem;">
+                <span class="badge badge-domain">Experience: {{ student_profile.experience_level }}</span>
+                <span class="badge badge-cluster">Preferred Domain: {{ student_profile.preferred_domain or 'Any' }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Controls -->
+    <div class="filter-bar">
+        <form action="{{ url_for('recommendations') }}" method="GET">
+            <input type="hidden" name="apply_filters" value="1">
+            <div class="filter-row">
+                <div class="form-group">
+                    <label for="difficulty">Difficulty Level</label>
+                    <select name="difficulty" id="difficulty" class="form-control">
+                        <option value="All" {% if filters.difficulty == 'All' %}selected{% endif %}>All Levels</option>
+                        {% for level in difficulties %}
+                        <option value="{{ level }}" {% if filters.difficulty == level %}selected{% endif %}>{{ level }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="domain">Domain</label>
+                    <select name="domain" id="domain" class="form-control">
+                        <option value="All" {% if filters.domain == 'All' %}selected{% endif %}>All Domains</option>
+                        {% for dom in domains %}
+                        <option value="{{ dom }}" {% if filters.domain == dom %}selected{% endif %}>{{ dom }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="technology">Technology</label>
+                    <select name="technology" id="technology" class="form-control">
+                        <option value="">All Technologies</option>
+                        {% for tech in technologies %}
+                        <option value="{{ tech }}" {% if filters.technology == tech %}selected{% endif %}>{{ tech }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="top_n">Top Results</label>
+                    <select name="top_n" id="top_n" class="form-control">
+                        {% for n in [3, 5, 8, 10] %}
+                        <option value="{{ n }}" {% if filters.top_n == n %}selected{% endif %}>Top {{ n }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div style="display: flex; gap: 0.5rem;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Apply Filters</button>
+                    <a href="{{ url_for('recommendations', apply_filters=1, difficulty='All', domain='All', technology='', top_n=5) }}" class="btn btn-outline">Reset</a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    {% if recommendations %}
+    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">
+        Showing <strong>{{ recommendations|length }}</strong> of <strong>{{ filtered_candidates }}</strong> matching topics
+        (evaluated across {{ total_candidates }} total projects).
+    </p>
+
+    <div class="rec-list" style="margin-bottom: 2rem;">
+        {% for rec in recommendations %}
+        <article class="rec-card">
+            <div class="rec-header">
+                <div class="rec-rank-title">
+                    <span class="rank-badge">#{{ rec.rank }}</span>
+                    <div>
+                        <span style="font-size: 0.78rem; color: var(--text-light); font-weight: 600;">{{ rec.topic_id }}</span>
+                        <h2 class="rec-title">{{ rec.title }}</h2>
+                    </div>
+                </div>
+
+                <div class="match-box">
+                    <div class="match-score">{{ rec.match_percentage }}% Match</div>
+                    <div class="progress-track">
+                        <div class="progress-fill" data-width="{{ [rec.match_percentage, 100]|min }}" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="meta-badges">
+                <span class="badge badge-domain">{{ rec.domain }}</span>
+                <span class="badge badge-{{ rec.difficulty|lower }}">{{ rec.difficulty }}</span>
+                <span class="badge badge-duration">Duration: {{ rec.duration }}</span>
+                <span class="badge badge-cluster">{{ rec.cluster_label }}</span>
+            </div>
+
+            <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 0.65rem;">
+                {{ rec.description }}
+            </p>
+
+            <div class="tech-tags">
+                {% for tech in rec.tech_list %}
+                <span class="tech-tag">{{ tech }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="matched-keywords">
+                <strong>Matched NLP Terms:</strong> {{ rec.matched_keywords }}
+            </div>
+
+            <!-- Feedback Form -->
+            <form action="{{ url_for('submit_feedback') }}" method="POST" class="feedback-bar feedback-form">
+                <input type="hidden" name="topic_id" value="{{ rec.topic_id }}">
+                <input type="hidden" name="project_title" value="{{ rec.title }}">
+
+                <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+                    <span style="font-size: 0.84rem; font-weight: 600; color: var(--text-dark);">Feedback:</span>
+                    <select name="rating" class="form-control" style="width: auto; padding: 0.35rem 0.65rem; font-size: 0.84rem;">
+                        <option value="">Select rating...</option>
+                        <option value="5/5 Highly Relevant">5/5 Highly Relevant</option>
+                        <option value="4/5 Helpful">4/5 Helpful</option>
+                        <option value="3/5 Okay">3/5 Okay</option>
+                        <option value="2/5 Not Relevant">2/5 Not Relevant</option>
+                    </select>
+                    <input type="text" name="comment" class="form-control" placeholder="Optional note..."
+                           style="width: 210px; padding: 0.35rem 0.65rem; font-size: 0.84rem;">
+                    <button type="submit" class="btn btn-outline btn-sm">Submit</button>
+                </div>
+
+                <span class="feedback-status" style="font-size: 0.83rem; font-weight: 600; color: #065f46;">
+                    {% if rec.topic_id in feedback_map %}
+                        Saved ({{ feedback_map[rec.topic_id].rating }})
+                    {% endif %}
+                </span>
+            </form>
+        </article>
+        {% endfor %}
+    </div>
+
+    <!-- Matplotlib Visualization -->
+    <div class="card">
+        <h2 class="section-title" style="font-size: 1.2rem;">Similarity Score Visualization (Matplotlib)</h2>
+        <p class="section-subtitle" style="margin-bottom: 0.9rem;">
+            Visual comparison of Cosine Similarity percentages across your top recommended topics.
+        </p>
+        <img src="{{ url_for('chart_image', chart_type='similarity') }}" alt="Recommendation Similarity Bar Chart" class="chart-img">
+    </div>
+
+    {% else %}
+    <div class="card" style="text-align: center; padding: 2.5rem;">
+        <h2 style="margin-bottom: 0.5rem;">No Matching Projects Found</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.2rem;">
+            No project topics matched your current combination of Difficulty, Domain, and Technology filters.
+        </p>
+        <a href="{{ url_for('recommendations', apply_filters=1, difficulty='All', domain='All', technology='', top_n=5) }}" class="btn btn-primary">
+            Clear Filters &amp; Show Top 5
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

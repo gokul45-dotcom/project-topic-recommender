@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Student Profile{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>Student Profile &amp; Preferences</h1>
+        <p>Enter your academic background, technical skills, and interests to get personalized NLP project recommendations.</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="card" style="margin-bottom: 1.4rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+            <div>
+                <strong>Quick-Fill Sample Profiles:</strong>
+                <span style="font-size: 0.88rem; color: var(--text-muted);">Load a preset or enter custom student details below.</span>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                {% for sample in sample_students %}
+                <a href="{{ url_for('profile', sample=loop.index0) }}" class="btn btn-outline btn-sm">{{ sample.label }}</a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <form action="{{ url_for('profile') }}" method="POST">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="student_name">Student Name *</label>
+                    <input type="text" id="student_name" name="student_name" class="form-control"
+                           placeholder="e.g., Ananya Kulkarni"
+                           value="{{ form_data.get('student_name', '') }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="student_id">Student ID *</label>
+                    <input type="text" id="student_id" name="student_id" class="form-control"
+                           placeholder="e.g., DA-2026-205"
+                           value="{{ form_data.get('student_id', '') }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="department">Academic Department *</label>
+                    <input type="text" id="department" name="department" class="form-control"
+                           placeholder="e.g., Computer Science, AI & Data Science, ECE"
+                           value="{{ form_data.get('department', '') }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="experience_level">Experience Level *</label>
+                    <select id="experience_level" name="experience_level" class="form-control">
+                        {% for level in difficulties %}
+                        <option value="{{ level }}" {% if form_data.get('experience_level') == level %}selected{% endif %}>
+                            {{ level }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="preferred_domain">Preferred Domain</label>
+                    <select id="preferred_domain" name="preferred_domain" class="form-control">
+                        <option value="All">Any Domain (Let AI Decide)</option>
+                        {% for domain in domains %}
+                        <option value="{{ domain }}" {% if form_data.get('preferred_domain') == domain %}selected{% endif %}>
+                            {{ domain }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="preferred_difficulty">Preferred Project Difficulty</label>
+                    <select id="preferred_difficulty" name="preferred_difficulty" class="form-control">
+                        <option value="All">Any Difficulty</option>
+                        {% for level in difficulties %}
+                        <option value="{{ level }}" {% if form_data.get('preferred_difficulty') == level %}selected{% endif %}>
+                            {{ level }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="skills">Technical Skills * (comma-separated)</label>
+                    <input type="text" id="skills" name="skills" class="form-control"
+                           placeholder="e.g., Python, Pandas, Scikit-learn, NLTK, Flask, HTML, CSS"
+                           value="{{ form_data.get('skills', '') }}" required>
+                    <div class="skill-suggestions">
+                        {% for skill in ['Python', 'Pandas', 'Scikit-learn', 'NLTK', 'Flask', 'TensorFlow', 'OpenCV', 'JavaScript', 'React', 'Matplotlib', 'MQTT'] %}
+                        <button type="button" class="skill-chip-btn" data-target="skills" data-value="{{ skill }}">+ {{ skill }}</button>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="interests">Areas of Interest * (describe topics or goals)</label>
+                    <textarea id="interests" name="interests" class="form-control"
+                              placeholder="e.g., sentiment analysis, healthcare prediction, fraud detection, smart agriculture, chatbots"
+                              required>{{ form_data.get('interests', '') }}</textarea>
+                    <div class="skill-suggestions">
+                        {% for interest in ['Sentiment Analysis', 'Disease Prediction', 'Fraud Detection', 'Chatbot', 'Crop Recommendation', 'Intrusion Detection', 'Smart IoT'] %}
+                        <button type="button" class="skill-chip-btn" data-target="interests" data-value="{{ interest }}">+ {{ interest }}</button>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="tech_preferences">Technology Preferences (optional)</label>
+                    <input type="text" id="tech_preferences" name="tech_preferences" class="form-control"
+                           placeholder="e.g., Flask, PyTorch, Chart.js, Docker"
+                           value="{{ form_data.get('tech_preferences', '') }}">
+                </div>
+            </div>
+
+            <div style="margin-top: 1.5rem; display: flex; gap: 0.85rem; flex-wrap: wrap;">
+                <button type="submit" class="btn btn-primary">Generate Top 5 AI Recommendations &rarr;</button>
+                <a href="{{ url_for('projects') }}" class="btn btn-outline">Browse All Topics Instead</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

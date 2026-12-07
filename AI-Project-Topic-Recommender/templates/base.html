@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI Project Topic Recommender{% endblock %} | Data Alcott Systems</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/logo.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container nav-inner">
+            <a href="{{ url_for('index') }}" class="brand">
+                <span class="brand-badge">AI</span>
+                <span>
+                    Topic Recommender
+                    <span class="brand-sub">Data Alcott Systems &bull; AI-SS-003</span>
+                </span>
+            </a>
+
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">&#9776;</button>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="{{ url_for('index') }}" class="{% if active_page == 'home' %}active{% endif %}">Home</a></li>
+                <li><a href="{{ url_for('dashboard') }}" class="{% if active_page == 'dashboard' %}active{% endif %}">Dashboard</a></li>
+                <li><a href="{{ url_for('profile') }}" class="{% if active_page == 'profile' %}active{% endif %}">Student Profile</a></li>
+                <li><a href="{{ url_for('recommendations') }}" class="{% if active_page == 'recommendations' %}active{% endif %}">Recommendations</a></li>
+                <li><a href="{{ url_for('projects') }}" class="{% if active_page == 'projects' %}active{% endif %}">Explore Projects</a></li>
+                <li><a href="{{ url_for('about') }}" class="{% if active_page == 'about' %}active{% endif %}">About</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="container flash-container">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>AI Project Topic Recommender</strong> &mdash; Internship Task ID: <code>AI-SS-003</code> &bull; Data Alcott Systems
+            </div>
+            <div>
+                Powered by Python, NLTK, TF-IDF Vectorization &amp; Cosine Similarity
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

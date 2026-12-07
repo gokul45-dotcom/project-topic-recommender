@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Explore All Projects{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>Explore All Project Topics</h1>
+        <p>Browse all {{ total_topics }} curated capstone &amp; internship topics across {{ total_domains }} domains.</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="filter-bar">
+        <form action="{{ url_for('projects') }}" method="GET">
+            <div class="filter-row">
+                <div class="form-group">
+                    <label for="q">Search Keyword</label>
+                    <input type="text" id="q" name="q" class="form-control"
+                           placeholder="Title, skill, or keyword..."
+                           value="{{ search_query }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="domain">Domain</label>
+                    <select id="domain" name="domain" class="form-control">
+                        <option value="All">All Domains</option>
+                        {% for dom in domains %}
+                        <option value="{{ dom }}" {% if selected_domain == dom %}selected{% endif %}>{{ dom }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="difficulty">Difficulty</label>
+                    <select id="difficulty" name="difficulty" class="form-control">
+                        <option value="All">All Levels</option>
+                        {% for level in difficulties %}
+                        <option value="{{ level }}" {% if selected_difficulty == level %}selected{% endif %}>{{ level }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="technology">Technology</label>
+                    <select id="technology" name="technology" class="form-control">
+                        <option value="">All Technologies</option>
+                        {% for tech in technologies %}
+                        <option value="{{ tech }}" {% if selected_technology == tech %}selected{% endif %}>{{ tech }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div style="display: flex; gap: 0.5rem;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Filter</button>
+                    <a href="{{ url_for('projects') }}" class="btn btn-outline">Reset</a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">
+        Displaying <strong>{{ projects|length }}</strong> project topics.
+    </p>
+
+    {% if projects %}
+    <div class="grid-2">
+        {% for proj in projects %}
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-light);">{{ proj.topic_id }}</span>
+                <span class="badge badge-{{ proj.difficulty|lower }}">{{ proj.difficulty }}</span>
+            </div>
+
+            <h2 style="font-size: 1.12rem; margin-bottom: 0.45rem;">{{ proj.title }}</h2>
+
+            <div class="meta-badges" style="margin-top: 0;">
+                <span class="badge badge-domain">{{ proj.domain }}</span>
+                <span class="badge badge-duration">{{ proj.duration }}</span>
+                <span class="badge badge-cluster">{{ proj.cluster_label }}</span>
+            </div>
+
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+                {{ proj.description }}
+            </p>
+
+            <div class="tech-tags">
+                {% for tech in proj.tech_list %}
+                <span class="tech-tag">{{ tech }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card" style="text-align: center; padding: 2.2rem;">
+        <h3>No Projects Matched Your Search</h3>
+        <p style="color: var(--text-muted); margin: 0.6rem 0 1rem;">Try broadening your search keyword or resetting filters.</p>
+        <a href="{{ url_for('projects') }}" class="btn btn-primary btn-sm">Show All {{ total_topics }} Projects</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}About Project{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>About AI Project Topic Recommender</h1>
+        <p>Data Alcott Systems &bull; Internship Task ID: AI-SS-003 &bull; Student Support &amp; Internship Management NLP</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="grid-2" style="margin-bottom: 1.5rem;">
+        <div class="card">
+            <h2 class="section-title" style="font-size: 1.25rem;">Project Overview &amp; Objectives</h2>
+            <p style="color: var(--text-muted); margin-bottom: 0.8rem;">
+                Choosing the right capstone or internship project is a critical decision for students.
+                The <strong>AI Project Topic Recommender</strong> solves topic-selection overload by analyzing
+                a student's technical skills, academic department, interests, experience level, and preferred domain
+                using Natural Language Processing (NLP) and content-based filtering.
+            </p>
+            <p style="color: var(--text-muted);">
+                Built for <strong>Data Alcott Systems (Task AI-SS-003)</strong>, the platform operates completely
+                on structured CSV datasets and in-memory Pandas DataFrames—requiring zero external database setup.
+            </p>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title" style="font-size: 1.25rem;">Technology Stack</h2>
+            <div class="tech-tags" style="margin-top: 0.8rem;">
+                <span class="tech-tag">Python 3</span>
+                <span class="tech-tag">Flask Web Framework</span>
+                <span class="tech-tag">Pandas &amp; NumPy</span>
+                <span class="tech-tag">NLTK (Tokenizer, Stopwords, WordNet)</span>
+                <span class="tech-tag">Scikit-learn (TfidfVectorizer)</span>
+                <span class="tech-tag">Cosine Similarity</span>
+                <span class="tech-tag">K-Means Clustering &amp; TruncatedSVD</span>
+                <span class="tech-tag">Matplotlib Visualizations</span>
+                <span class="tech-tag">HTML5 / CSS3 / JavaScript</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 1.5rem;">
+        <h2 class="section-title" style="font-size: 1.25rem;">NLP &amp; Recommendation Algorithm Workflow</h2>
+        <div class="grid-3" style="margin-top: 1rem;">
+            <div style="background: var(--gradient-soft); padding: 1rem; border-radius: 12px;">
+                <h3 style="font-size: 1rem; margin-bottom: 0.4rem;">1. Text Preprocessing (NLTK)</h3>
+                <p style="font-size: 0.88rem; color: var(--text-muted);">
+                    Every student profile and project topic passes through lowercase conversion, special character
+                    removal via regex, tokenization, English stopword filtering, and WordNet lemmatization.
+                </p>
+            </div>
+            <div style="background: var(--gradient-soft); padding: 1rem; border-radius: 12px;">
+                <h3 style="font-size: 1rem; margin-bottom: 0.4rem;">2. TF-IDF Vectorization</h3>
+                <p style="font-size: 0.88rem; color: var(--text-muted);">
+                    <code>TfidfVectorizer</code> transforms cleaned unigrams and bigrams into weighted numerical
+                    vectors using sublinear term-frequency scaling so domain-specific skills stand out.
+                </p>
+            </div>
+            <div style="background: var(--gradient-soft); padding: 1rem; border-radius: 12px;">
+                <h3 style="font-size: 1rem; margin-bottom: 0.4rem;">3. Cosine Similarity &amp; Clustering</h3>
+                <p style="font-size: 0.88rem; color: var(--text-muted);">
+                    Cosine similarity measures the angle between the student vector and all {{ total_topics }} topic
+                    vectors, yielding match percentages. K-Means additionally groups topics into {{ total_clusters }} semantic clusters.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="section-title" style="font-size: 1.25rem;">Ready to Find Your Project?</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1rem;">
+            Enter your skills and interests to compute live TF-IDF similarity scores across all {{ total_domains }} domains.
+        </p>
+        <div style="display: flex; gap: 0.8rem; flex-wrap: wrap;">
+            <a href="{{ url_for('profile') }}" class="btn btn-primary">Go to Student Profile</a>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline">Open Analytics Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
